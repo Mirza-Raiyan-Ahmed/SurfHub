@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — Cox's Bazar Surf Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--bg:#0B1622;--bg-card:#111D2E;--bg-input:#0D1926;--border:#1E3148;--text:#E8EFF6;--text-muted:#6B8299;--primary:#FF5733;--primary-glow:#FF7A5C;--accent:#FFD23F;--green:#22C55E;--red:#EF4444;--blue:#3B82F6;--teal:#0A6E8A;--radius:16px;--radius-sm:10px;--shadow:0 8px 32px rgba(0,0,0,.4);--transition:.3s ease}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+        h1,h2,h3{font-family:'Syne',sans-serif}
+        .mono{font-family:'Space Mono',monospace}
+
+        /* ── LOGIN ── */
+        .login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0B1622 0%,#0D2137 50%,#0B1622 100%)}
+        .login-box{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem;width:min(420px,90vw);box-shadow:var(--shadow)}
+        .login-logo{text-align:center;margin-bottom:2rem}
+        .login-logo .icon{width:56px;height:56px;background:var(--primary);border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;margin-bottom:.8rem}
+        .login-logo h1{font-size:1.4rem;color:var(--accent)}
+        .login-logo p{color:var(--text-muted);font-size:.85rem;margin-top:.3rem}
+
+        /* ── FORM ELEMENTS ── */
+        .form-group{margin-bottom:1rem}
+        .form-group label{display:block;font-size:.75rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:.4rem}
+        .form-input{width:100%;padding:.75rem 1rem;background:var(--bg-input);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'Outfit',sans-serif;font-size:.95rem;transition:border var(--transition)}
+        .form-input:focus{outline:none;border-color:var(--primary)}
+        .form-input::placeholder{color:var(--text-muted)}
+        select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236B8299'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+        textarea.form-input{resize:vertical;min-height:80px}
+
+        .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.5rem;border:none;border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:all var(--transition)}
+        .btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-glow);transform:translateY(-1px)}
+        .btn-accent{background:var(--accent);color:#1A2B3C}.btn-accent:hover{opacity:.9}
+        .btn-danger{background:var(--red);color:#fff}.btn-danger:hover{opacity:.85}
+        .btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text-muted)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+        .btn-sm{padding:.45rem .9rem;font-size:.8rem}
+        .btn-full{width:100%;justify-content:center}
+        .btn:disabled{opacity:.5;cursor:not-allowed}
+
+        /* ── LAYOUT ── */
+        .app{display:flex;min-height:100vh}
+        .sidebar{width:260px;background:var(--bg-card);border-right:1px solid var(--border);padding:1.5rem 0;position:fixed;height:100vh;overflow-y:auto;z-index:100;transition:transform .3s}
+        .sidebar-brand{padding:0 1.5rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:1rem}
+        .sidebar-brand .logo{display:flex;align-items:center;gap:.6rem}
+        .sidebar-brand .logo-icon{width:38px;height:38px;background:var(--primary);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff}
+        .sidebar-brand h2{font-size:1.1rem;font-weight:800;color:var(--accent)}
+        .sidebar-brand p{font-size:.7rem;color:var(--text-muted);margin-top:.2rem;font-family:'Space Mono',monospace}
+
+        .nav-section{padding:0 .75rem;margin-bottom:.5rem}
+        .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);padding:.5rem .75rem}
+        .nav-item{display:flex;align-items:center;gap:.7rem;padding:.65rem 1rem;border-radius:var(--radius-sm);color:var(--text-muted);cursor:pointer;transition:all .15s;font-size:.9rem;font-weight:500}
+        .nav-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+        .nav-item.active{background:rgba(255,87,51,.12);color:var(--primary)}
+        .nav-item i{width:20px;text-align:center;font-size:.9rem}
+        .nav-item .badge{margin-left:auto;background:var(--primary);color:#fff;font-size:.65rem;padding:.15rem .45rem;border-radius:20px;font-weight:700}
+
+        .main{margin-left:260px;flex:1;padding:2rem;min-height:100vh}
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem}
+        .topbar h1{font-size:1.6rem;font-weight:800}
+        .topbar-actions{display:flex;align-items:center;gap:1rem}
+        .user-badge{display:flex;align-items:center;gap:.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.4rem .8rem .4rem .5rem;font-size:.85rem}
+        .user-badge .avatar{width:28px;height:28px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#fff;font-weight:700}
+
+        /* ── DASHBOARD CARDS ── */
+        .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+        .stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem 1.5rem;transition:all var(--transition)}
+        .stat-card:hover{border-color:var(--primary);transform:translateY(-2px)}
+        .stat-card .label{font-size:.7rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted)}
+        .stat-card .value{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-top:.3rem}
+        .stat-card .icon-bg{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:.5rem}
+
+        /* ── DATA TABLE ── */
+        .panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1.5rem}
+        .panel-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+        .panel-header h3{font-size:1rem;font-weight:700}
+        .panel-body{padding:1.5rem}
+        .table-wrap{overflow-x:auto}
+        table{width:100%;border-collapse:collapse}
+        th{text-align:left;font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);padding:.6rem 1rem;border-bottom:1px solid var(--border)}
+        td{padding:.7rem 1rem;border-bottom:1px solid rgba(30,49,72,.5);font-size:.9rem;vertical-align:middle}
+        tr:last-child td{border-bottom:none}
+        tr:hover td{background:rgba(255,255,255,.02)}
+        .status-badge{display:inline-block;padding:.15rem .6rem;border-radius:20px;font-size:.7rem;font-weight:600}
+        .status-confirmed{background:rgba(34,197,94,.15);color:var(--green)}
+        .status-processing{background:rgba(59,130,246,.15);color:var(--blue)}
+        .status-cancelled{background:rgba(239,68,68,.15);color:var(--red)}
+
+        /* ── MODAL ── */
+        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:5000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+        .modal-overlay.active{opacity:1;pointer-events:all}
+        .modal{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;width:min(520px,92vw);max-height:85vh;overflow-y:auto;transform:translateY(20px);transition:transform .25s;box-shadow:var(--shadow)}
+        .modal-overlay.active .modal{transform:translateY(0)}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+        .modal-header h2{font-size:1.2rem}
+        .modal-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .modal-footer{display:flex;justify-content:flex-end;gap:.8rem;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)}
+
+        /* ── API KEY PANEL ── */
+        .key-card{background:var(--bg-input);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:1.2rem;margin-bottom:1rem}
+        .key-card.active{border-color:var(--green);background:rgba(34,197,94,.05)}
+        .key-card h4{font-size:.85rem;font-weight:700;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+        .key-card .key-status{font-size:.75rem;color:var(--text-muted);margin-bottom:.8rem}
+        .key-row{display:flex;gap:.5rem}
+        .key-row input{flex:1}
+
+        /* ── TOAST ── */
+        .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9000;display:flex;flex-direction:column;gap:.5rem}
+        .toast{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.8rem 1.2rem;box-shadow:var(--shadow);display:flex;align-items:center;gap:.6rem;animation:slideIn .3s ease-out;min-width:250px;font-size:.85rem}
+        .toast-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+        .toast-success .toast-icon{background:rgba(34,197,94,.15);color:var(--green)}
+        .toast-error .toast-icon{background:rgba(239,68,68,.15);color:var(--red)}
+        .toast-info .toast-icon{background:rgba(59,130,246,.15);color:var(--blue)}
+        @keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+
+        .hidden{display:none!important}
+
+        /* ── EMPTY STATE ── */
+        .empty-state{text-align:center;padding:3rem 1rem;color:var(--text-muted)}
+        .empty-state i{font-size:2.5rem;margin-bottom:.8rem;opacity:.4}
+        .empty-state p{font-size:.9rem}
+
+        /* ── RESPONSIVE ── */
+        .mobile-toggle{display:none;position:fixed;top:1rem;left:1rem;z-index:200;width:40px;height:40px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);color:var(--text);cursor:pointer;align-items:center;justify-content:center;font-size:1.1rem}
+        @media(max-width:800px){
+            .sidebar{transform:translateX(-100%)}
+            .sidebar.open{transform:translateX(0)}
+            .main{margin-left:0}
+            .mobile-toggle{display:flex}
+            .stat-grid{grid-template-columns:repeat(2,1fr)}
+        }
+        @media(max-width:500px){
+            .stat-grid{grid-template-columns:1fr}
+            .main{padding:1rem}
+            .topbar{flex-direction:column;align-items:flex-start;gap:.8rem}
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div id="loginScreen" class="login-screen">
+    <div class="login-box">
+        <div class="login-logo">
+            <div class="icon">🏄</div>
+            <h1>SURF HUB ADMIN</h1>
+            <p>Cox's Bazar Surf Hub — Admin Panel</p>
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input class="form-input" type="email" id="loginEmail" placeholder="admin@surfhub.com" value="admin@surfhub.com">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input class="form-input" type="password" id="loginPass" placeholder="Enter password" value="admin123">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="doAdminLogin()" style="margin-top:.5rem"><i class="fas fa-lock"></i> Sign In</button>
+        <p style="text-align:center;margin-top:1rem;font-size:.75rem;color:var(--text-muted)">Default: admin@surfhub.com / admin123</p>
+    </div>
+</div>
+
+<!-- ═══ APP SHELL ═══ -->
+<div id="appShell" class="app hidden">
+    <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo"><div class="logo-icon">🏄</div><div><h2>SURF HUB</h2><p>Admin Panel</p></div></div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Overview</div>
+            <div class="nav-item active" data-page="dashboard" onclick="nav(this)"><i class="fas fa-chart-pie"></i> Dashboard</div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Content</div>
+            <div class="nav-item" data-page="lessons" onclick="nav(this)"><i class="fas fa-graduation-cap"></i> Lessons</div>
+            <div class="nav-item" data-page="instructors" onclick="nav(this)"><i class="fas fa-users"></i> Instructors</div>
+            <div class="nav-item" data-page="products" onclick="nav(this)"><i class="fas fa-shopping-bag"></i> Products</div>
+            <div class="nav-item" data-page="memberships" onclick="nav(this)"><i class="fas fa-crown"></i> Memberships</div>
+            <div class="nav-item" data-page="testimonials" onclick="nav(this)"><i class="fas fa-star"></i> Testimonials</div>
+            <div class="nav-item" data-page="gallery" onclick="nav(this)"><i class="fas fa-images"></i> Gallery</div>
+            <div class="nav-item" data-page="blog" onclick="nav(this)"><i class="fas fa-blog"></i> Blog</div>
+            <div class="nav-item" data-page="camp" onclick="nav(this)"><i class="fas fa-campground"></i> Surf Camp</div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Operations</div>
+            <div class="nav-item" data-page="bookings" onclick="nav(this)"><i class="fas fa-calendar-check"></i> Bookings</div>
+            <div class="nav-item" data-page="orders" onclick="nav(this)"><i class="fas fa-receipt"></i> Orders</div>
+            <div class="nav-item" data-page="users" onclick="nav(this)"><i class="fas fa-user-shield"></i> Users</div>
+            <div class="nav-item" data-page="newsletter" onclick="nav(this)"><i class="fas fa-envelope"></i> Newsletter</div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">System</div>
+            <div class="nav-item" data-page="api-keys" onclick="nav(this)"><i class="fas fa-key"></i> API Keys</div>
+            <div class="nav-item" data-page="settings" onclick="nav(this)"><i class="fas fa-cog"></i> Site Settings</div>
+        </div>
+        <div style="padding:1rem 1.5rem;margin-top:auto;border-top:1px solid var(--border)">
+            <div class="nav-item" onclick="doLogout()" style="color:var(--red)"><i class="fas fa-sign-out-alt"></i> Logout</div>
+            <a href="/" class="nav-item" style="margin-top:.3rem"><i class="fas fa-globe"></i> View Site</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="topbar">
+            <h1 id="pageTitle">Dashboard</h1>
+            <div class="topbar-actions">
+                <div class="user-badge"><div class="avatar" id="userAvatar">A</div><span id="userName">Admin</span></div>
+            </div>
+        </div>
+        <div id="pageContent"></div>
+    </main>
+</div>
+
+<!-- ═══ MODAL ═══ -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header"><h2 id="modalTitle">Edit</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button></div>
+        <div id="modalBody"></div>
+        <div class="modal-footer" id="modalFooter"></div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const API = `http://${window.location.hostname}:${window.location.port || 5000}/api/v1`;
+let adminUser = null;
+
+// ═══ TOAST ═══
+function toast(msg, type='success') {
+    const c = document.getElementById('toastContainer');
+    const icons = {success:'fa-check', error:'fa-xmark', info:'fa-info'};
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.innerHTML = `<div class="toast-icon"><i class="fas ${icons[type]||icons.info}"></i></div><span>${msg}</span>`;
+    c.appendChild(el);
+    setTimeout(() => { el.style.opacity='0'; el.style.transform='translateX(40px)'; setTimeout(()=>el.remove(),300) }, 3000);
+}
+
+// ═══ AUTH ═══
+async function doAdminLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    try {
+        const r = await fetch(API+'/admin/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password:pass})});
+        const d = await r.json();
+        if (r.ok) {
+            adminUser = d.user;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+            document.getElementById('userName').textContent = d.user.name;
+            document.getElementById('userAvatar').textContent = d.user.name[0].toUpperCase();
+            loadPage('dashboard');
+            toast('Welcome back, ' + d.user.name + '!');
+        } else {
+            toast(d.error || 'Login failed', 'error');
+        }
+    } catch(e) { toast('Cannot connect to server', 'error'); }
+}
+
+async function checkAuth() {
+    try {
+        const r = await fetch(API+'/admin/check');
+        if (r.ok) {
+            const d = await r.json();
+            adminUser = d.user;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+            document.getElementById('userName').textContent = d.user.name;
+            document.getElementById('userAvatar').textContent = d.user.name[0].toUpperCase();
+            loadPage('dashboard');
+        }
+    } catch(e) {}
+}
+
+function doLogout() {
+    fetch(API+'/auth/logout', {method:'POST'}).finally(() => {
+        adminUser = null;
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        toast('Logged out', 'info');
+    });
+}
+
+// ═══ NAVIGATION ═══
+function nav(el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    loadPage(el.dataset.page);
+    document.getElementById('sidebar').classList.remove('open');
+}
+
+function loadPage(page) {
+    const title = page.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+    document.getElementById('pageTitle').textContent = title;
+    const content = document.getElementById('pageContent');
+    const renderer = pages[page];
+    if (renderer) renderer(content);
+    else content.innerHTML = `<div class="empty-state"><i class="fas fa-hammer"></i><p>Page "${title}" coming soon</p></div>`;
+}
+
+// ═══ MODAL ═══
+function openModal(title, bodyHtml, footerHtml) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = bodyHtml;
+    document.getElementById('modalFooter').innerHTML = footerHtml;
+    document.getElementById('modalOverlay').classList.add('active');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+
+// ═══ HELPERS ═══
+function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+async function apiGet(path) { const r = await fetch(API+path); return r.json(); }
+async function apiPost(path, data) { return fetch(API+path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}); }
+async function apiPut(path, data) { return fetch(API+path, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}); }
+async function apiDelete(path) { return fetch(API+path, {method:'DELETE'}); }
+
+function formGroup(label, id, type='text', value='', placeholder='', extra='') {
+    if (type === 'textarea') return `<div class="form-group"><label>${label}</label><textarea class="form-input" id="${id}" placeholder="${placeholder}">${esc(String(value))}</textarea></div>`;
+    if (type === 'select') return `<div class="form-group"><label>${label}</label><select class="form-input" id="${id}">${extra}</select></div>`;
+    return `<div class="form-group"><label>${label}</label><input class="form-input" type="${type}" id="${id}" value="${esc(String(value))}" placeholder="${placeholder}"></div>`;
+}
+
+// ═══ PAGE RENDERERS ═══
+const pages = {};
+
+// ── DASHBOARD ──
+pages.dashboard = async (el) => {
+    el.innerHTML = '<p style="color:var(--text-muted)">Loading...</p>';
+    try {
+        const d = await apiGet('/admin/dashboard');
+        el.innerHTML = `
+        <div class="stat-grid">
+            <div class="stat-card"><div class="icon-bg" style="background:rgba(255,87,51,.12);color:var(--primary)"><i class="fas fa-users"></i></div><div class="label">Users</div><div class="value">${d.total_users}</div></div>
+            <div class="stat-card"><div class="icon-bg" style="background:rgba(34,197,94,.12);color:var(--green)"><i class="fas fa-calendar-check"></i></div><div class="label">Bookings</div><div class="value">${d.total_bookings}</div></div>
+            <div class="stat-card"><div class="icon-bg" style="background:rgba(59,130,246,.12);color:var(--blue)"><i class="fas fa-receipt"></i></div><div class="label">Orders</div><div class="value">${d.total_orders}</div></div>
+            <div class="stat-card"><div class="icon-bg" style="background:rgba(255,210,63,.15);color:var(--accent)"><i class="fas fa-envelope"></i></div><div class="label">Newsletter</div><div class="value">${d.newsletter_subscribers}</div></div>
+            <div class="stat-card"><div class="icon-bg" style="background:rgba(10,110,138,.12);color:var(--teal)"><i class="fas fa-shopping-bag"></i></div><div class="label">Products</div><div class="value">${d.total_products}</div></div>
+            <div class="stat-card"><div class="icon-bg" style="background:rgba(255,87,51,.12);color:var(--primary)"><i class="fas fa-graduation-cap"></i></div><div class="label">Lessons</div><div class="value">${d.total_lessons}</div></div>
+            <div class="stat-card"><div class="icon-bg" style="background:rgba(34,197,94,.12);color:var(--green)"><i class="fas fa-dollar-sign"></i></div><div class="label">Booking Revenue</div><div class="value">$${d.revenue_bookings}</div></div>
+            <div class="stat-card"><div class="icon-bg" style="background:rgba(59,130,246,.12);color:var(--blue)"><i class="fas fa-dollar-sign"></i></div><div class="label">Order Revenue</div><div class="value">$${d.revenue_orders}</div></div>
+        </div>
+        <div class="panel"><div class="panel-header"><h3>AI Engine Status</h3></div><div class="panel-body">
+            <div style="display:flex;gap:1rem;flex-wrap:wrap">
+                <div class="key-card ${d.gemini_key_set?'active':''}" style="flex:1;min-width:200px"><h4><i class="fas fa-robot"></i> Google Gemini</h4><p class="key-status">${d.gemini_key_set?'✅ API Key configured':'❌ No API Key — set in API Keys page'}</p></div>
+                <div class="key-card ${d.anthropic_key_set?'active':''}" style="flex:1;min-width:200px"><h4><i class="fas fa-brain"></i> Claude AI</h4><p class="key-status">${d.anthropic_key_set?'✅ API Key configured':'⚪ Optional fallback'}</p></div>
+                <div class="key-card active" style="flex:1;min-width:200px"><h4><i class="fas fa-cogs"></i> Built-in Logic</h4><p class="key-status">✅ Always available</p></div>
+            </div>
+        </div></div>`;
+    } catch(e) { el.innerHTML = '<p style="color:var(--red)">Failed to load dashboard</p>'; }
+};
+
+// ── GENERIC CRUD PAGE ──
+function crudPage(collection, adminPath, fields, displayCols) {
+    return async (el) => {
+        const data = await apiGet(`/${collection}`);
+        let table = '';
+        if (data.length === 0) {
+            table = `<div class="empty-state"><i class="fas fa-inbox"></i><p>No items yet</p></div>`;
+        } else {
+            table = `<div class="table-wrap"><table><thead><tr>${displayCols.map(c=>`<th>${c.label}</th>`).join('')}<th>Actions</th></tr></thead><tbody>`;
+            data.forEach(item => {
+                table += `<tr>${displayCols.map(c => `<td>${c.render ? c.render(item) : esc(String(item[c.key]||''))}</td>`).join('')}`;
+                table += `<td><button class="btn btn-outline btn-sm" onclick="editCrud('${collection}','${adminPath}',${item.id})"><i class="fas fa-pen"></i></button> <button class="btn btn-danger btn-sm" onclick="deleteCrud('${adminPath}',${item.id},'${collection}')"><i class="fas fa-trash"></i></button></td></tr>`;
+            });
+            table += '</tbody></table></div>';
+        }
+        el.innerHTML = `<div class="panel"><div class="panel-header"><h3>${collection.charAt(0).toUpperCase()+collection.slice(1)} (${data.length})</h3><button class="btn btn-primary btn-sm" onclick="addCrud('${collection}','${adminPath}')"><i class="fas fa-plus"></i> Add</button></div><div class="panel-body">${table}</div></div>`;
+    };
+}
+
+// Store field definitions for each collection
+const fieldDefs = {
+    lessons: [{key:'name',label:'Name'},{key:'level',label:'Level',type:'number'},{key:'duration',label:'Duration'},{key:'price',label:'Price ($)',type:'number'},{key:'description',label:'Description',type:'textarea'}],
+    instructors: [{key:'name',label:'Name'},{key:'exp',label:'Experience'},{key:'lang',label:'Languages'},{key:'rating',label:'Rating',type:'number'},{key:'reviews',label:'Reviews',type:'number'},{key:'bio',label:'Bio',type:'textarea'},{key:'img',label:'Image URL'}],
+    products: [{key:'name',label:'Name'},{key:'price',label:'Price ($)',type:'number'},{key:'category',label:'Category'},{key:'description',label:'Description',type:'textarea'}],
+    memberships: [{key:'name',label:'Name'},{key:'price',label:'Price ($)',type:'number'},{key:'period',label:'Period'},{key:'features',label:'Features (comma separated)'}],
+    testimonials: [{key:'name',label:'Name'},{key:'country',label:'Country'},{key:'quote',label:'Quote',type:'textarea'},{key:'stars',label:'Stars (1-5)',type:'number'},{key:'img',label:'Avatar URL'}],
+    gallery: [{key:'src',label:'Image URL'},{key:'category',label:'Category'}],
+    blog: [{key:'title',label:'Title'},{key:'tag',label:'Tag'},{key:'excerpt',label:'Excerpt',type:'textarea'},{key:'img',label:'Image URL'}],
+    camp: [{key:'day',label:'Day Label'},{key:'title',label:'Title'},{key:'img',label:'Image URL'}],
+};
+
+function addCrud(collection, adminPath) {
+    const fields = fieldDefs[collection] || [];
+    let body = fields.map(f => formGroup(f.label, 'crud_'+f.key, f.type||'text', '', f.label)).join('');
+    openModal('Add ' + collection.slice(0,-1), body,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveCrud('${adminPath}','${collection}')"><i class="fas fa-check"></i> Save</button>`);
+}
+
+async function editCrud(collection, adminPath, id) {
+    const data = await apiGet(`/${collection}`);
+    const item = data.find(x => x.id === id);
+    if (!item) return;
+    const fields = fieldDefs[collection] || [];
+    let body = fields.map(f => {
+        let val = item[f.key];
+        if (f.key === 'features' && Array.isArray(val)) val = val.join(', ');
+        return formGroup(f.label, 'crud_'+f.key, f.type||'text', val||'', f.label);
+    }).join('');
+    openModal('Edit ' + collection.slice(0,-1), body,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveCrud('${adminPath}','${collection}',${id})"><i class="fas fa-check"></i> Update</button>`);
+}
+
+async function saveCrud(adminPath, collection, id) {
+    const fields = fieldDefs[collection] || [];
+    const data = {};
+    fields.forEach(f => {
+        let val = document.getElementById('crud_'+f.key)?.value || '';
+        if (f.type === 'number') val = parseFloat(val) || 0;
+        if (f.key === 'features') val = val.split(',').map(s=>s.trim()).filter(Boolean);
+        data[f.key] = val;
+    });
+    const r = id ? await apiPut(`/admin/${adminPath}/${id}`, data) : await apiPost(`/admin/${adminPath}`, data);
+    const d = await r.json();
+    if (r.ok) { toast(d.message); closeModal(); loadPage(collection); }
+    else toast(d.error || 'Error', 'error');
+}
+
+async function deleteCrud(adminPath, id, collection) {
+    if (!confirm('Delete this item?')) return;
+    const r = await apiDelete(`/admin/${adminPath}/${id}`);
+    const d = await r.json();
+    if (r.ok) { toast(d.message); loadPage(collection); }
+    else toast(d.error || 'Error', 'error');
+}
+
+// ── Register CRUD pages ──
+pages.lessons = crudPage('lessons', 'lessons', fieldDefs.lessons, [
+    {key:'id',label:'ID'}, {key:'name',label:'Name'}, {key:'duration',label:'Duration'},
+    {key:'price',label:'Price',render:i=>'$'+i.price}, {key:'level',label:'Level'}
+]);
+pages.instructors = crudPage('instructors', 'instructors', fieldDefs.instructors, [
+    {key:'id',label:'ID'}, {key:'name',label:'Name'}, {key:'exp',label:'Exp'},
+    {key:'rating',label:'Rating',render:i=>'⭐ '+i.rating}, {key:'lang',label:'Lang'}
+]);
+pages.products = crudPage('products', 'products', fieldDefs.products, [
+    {key:'id',label:'ID'}, {key:'name',label:'Name'},
+    {key:'price',label:'Price',render:i=>'$'+i.price}, {key:'category',label:'Category'}
+]);
+pages.memberships = crudPage('memberships', 'memberships', fieldDefs.memberships, [
+    {key:'id',label:'ID'}, {key:'name',label:'Name'},
+    {key:'price',label:'Price',render:i=>'$'+i.price+'/'+i.period}, {key:'features',label:'Features',render:i=>(i.features||[]).join(', ')}
+]);
+pages.testimonials = crudPage('testimonials', 'testimonials', fieldDefs.testimonials, [
+    {key:'id',label:'ID'}, {key:'name',label:'Name'}, {key:'country',label:'Country'},
+    {key:'stars',label:'Stars',render:i=>'★'.repeat(i.stars)}, {key:'quote',label:'Quote',render:i=>esc(i.quote).substring(0,40)+'...'}
+]);
+pages.gallery = crudPage('gallery', 'gallery', fieldDefs.gallery, [
+    {key:'id',label:'ID'}, {key:'category',label:'Category'},
+    {key:'src',label:'Preview',render:i=>`<img src="${i.src}" style="height:40px;border-radius:6px">`}
+]);
+pages.blog = crudPage('blog', 'blog', fieldDefs.blog, [
+    {key:'id',label:'ID'}, {key:'title',label:'Title'}, {key:'tag',label:'Tag'},
+    {key:'excerpt',label:'Excerpt',render:i=>esc(i.excerpt).substring(0,40)+'...'}
+]);
+pages.camp = crudPage('camp', 'camp', fieldDefs.camp, [
+    {key:'id',label:'ID'}, {key:'day',label:'Day'}, {key:'title',label:'Title'},
+    {key:'img',label:'Preview',render:i=>`<img src="${i.img}" style="height:40px;border-radius:6px">`}
+]);
+
+// ── BOOKINGS ──
+pages.bookings = async (el) => {
+    const data = await apiGet('/bookings');
+    if (!data.length) { el.innerHTML = '<div class="panel"><div class="panel-body"><div class="empty-state"><i class="fas fa-calendar"></i><p>No bookings yet</p></div></div></div>'; return; }
+    let rows = data.map(b => `<tr>
+        <td>${b.id}</td><td>${esc(b.user_name)}</td><td>${esc(b.lesson)}</td><td>${esc(b.instructor)}</td>
+        <td>${b.date}</td><td><span class="status-badge status-${b.status}">${b.status}</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="editBookingStatus(${b.id},'${b.status}')"><i class="fas fa-pen"></i></button> <button class="btn btn-danger btn-sm" onclick="deleteBooking(${b.id})"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('');
+    el.innerHTML = `<div class="panel"><div class="panel-header"><h3>Bookings (${data.length})</h3></div><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Lesson</th><th>Instructor</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+};
+window.editBookingStatus = (id, current) => {
+    const opts = ['confirmed','cancelled','completed'].map(s => `<option ${s===current?'selected':''}>${s}</option>`).join('');
+    openModal('Update Booking #'+id,
+        formGroup('Status','bookingStatus','select','','',opts),
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveBookingStatus(${id})">Update</button>`);
+};
+window.saveBookingStatus = async (id) => {
+    const status = document.getElementById('bookingStatus').value;
+    const r = await apiPut(`/admin/bookings/${id}`, {status});
+    if (r.ok) { toast('Booking updated'); closeModal(); loadPage('bookings'); }
+};
+window.deleteBooking = async (id) => {
+    if (!confirm('Delete booking?')) return;
+    await apiDelete(`/admin/bookings/${id}`);
+    toast('Booking deleted'); loadPage('bookings');
+};
+
+// ── ORDERS ──
+pages.orders = async (el) => {
+    const data = await apiGet('/orders');
+    if (!data.length) { el.innerHTML = '<div class="panel"><div class="panel-body"><div class="empty-state"><i class="fas fa-receipt"></i><p>No orders yet</p></div></div></div>'; return; }
+    let rows = data.map(o => `<tr>
+        <td>${o.id}</td><td>${esc(o.user_email)}</td><td>$${o.total}</td><td>${o.payment_method}</td>
+        <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="editOrderStatus(${o.id},'${o.status}')"><i class="fas fa-pen"></i></button> <button class="btn btn-danger btn-sm" onclick="deleteOrder(${o.id})"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('');
+    el.innerHTML = `<div class="panel"><div class="panel-header"><h3>Orders (${data.length})</h3></div><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Email</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+};
+window.editOrderStatus = (id, current) => {
+    const opts = ['processing','shipped','delivered','cancelled'].map(s => `<option ${s===current?'selected':''}>${s}</option>`).join('');
+    openModal('Update Order #'+id,
+        formGroup('Status','orderStatus','select','','',opts),
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveOrderStatus(${id})">Update</button>`);
+};
+window.saveOrderStatus = async (id) => {
+    const r = await apiPut(`/admin/orders/${id}`, {status: document.getElementById('orderStatus').value});
+    if (r.ok) { toast('Order updated'); closeModal(); loadPage('orders'); }
+};
+window.deleteOrder = async (id) => {
+    if (!confirm('Delete order?')) return;
+    await apiDelete(`/admin/orders/${id}`);
+    toast('Order deleted'); loadPage('orders');
+};
+
+// ── USERS ──
+pages.users = async (el) => {
+    const data = await apiGet('/admin/users');
+    let rows = data.map(u => `<tr>
+        <td>${esc(u.email)}</td><td>${esc(u.name)}</td>
+        <td><span class="status-badge ${u.role==='admin'?'status-confirmed':'status-processing'}">${u.role}</span></td>
+        <td>${u.created_at?.split('T')[0]||''}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="editUser('${u.email}','${esc(u.name)}','${u.role}')"><i class="fas fa-pen"></i></button> <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.email}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('');
+    el.innerHTML = `<div class="panel"><div class="panel-header"><h3>Users (${data.length})</h3><button class="btn btn-primary btn-sm" onclick="addUser()"><i class="fas fa-plus"></i> Add User</button></div><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+};
+window.addUser = () => {
+    openModal('Add User',
+        formGroup('Name','uName') + formGroup('Email','uEmail','email') + formGroup('Password','uPass','password','','Password') +
+        formGroup('Role','uRole','select','','',`<option value="user">User</option><option value="admin">Admin</option>`),
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveNewUser()">Create</button>`);
+};
+window.saveNewUser = async () => {
+    const r = await apiPost('/admin/users', {name:document.getElementById('uName').value, email:document.getElementById('uEmail').value, password:document.getElementById('uPass').value, role:document.getElementById('uRole').value});
+    const d = await r.json();
+    if (r.ok) { toast(d.message); closeModal(); loadPage('users'); } else toast(d.error,'error');
+};
+window.editUser = (email, name, role) => {
+    openModal('Edit User',
+        formGroup('Name','uName','text',name) + formGroup('New Password (leave blank to keep)','uPass','password') +
+        formGroup('Role','uRole','select','','',`<option value="user" ${role==='user'?'selected':''}>User</option><option value="admin" ${role==='admin'?'selected':''}>Admin</option>`),
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveEditUser('${email}')">Update</button>`);
+};
+window.saveEditUser = async (email) => {
+    const data = {name:document.getElementById('uName').value, role:document.getElementById('uRole').value};
+    const pw = document.getElementById('uPass').value;
+    if (pw) data.password = pw;
+    const r = await apiPut(`/admin/users/${email}`, data);
+    if (r.ok) { toast('User updated'); closeModal(); loadPage('users'); }
+};
+window.deleteUser = async (email) => {
+    if (!confirm(`Delete user ${email}?`)) return;
+    const r = await apiDelete(`/admin/users/${email}`);
+    const d = await r.json();
+    if (r.ok) { toast(d.message); loadPage('users'); } else toast(d.error,'error');
+};
+
+// ── NEWSLETTER ──
+pages.newsletter = async (el) => {
+    const data = await apiGet('/admin/newsletter');
+    if (!data.length) { el.innerHTML = '<div class="panel"><div class="panel-body"><div class="empty-state"><i class="fas fa-envelope"></i><p>No subscribers yet</p></div></div></div>'; return; }
+    let rows = data.map(e => `<tr><td>${esc(e)}</td><td><button class="btn btn-danger btn-sm" onclick="deleteSubscriber('${e}')"><i class="fas fa-trash"></i> Remove</button></td></tr>`).join('');
+    el.innerHTML = `<div class="panel"><div class="panel-header"><h3>Newsletter Subscribers (${data.length})</h3></div><div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Email</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+};
+window.deleteSubscriber = async (email) => {
+    if (!confirm('Remove subscriber?')) return;
+    await apiDelete(`/admin/newsletter/${email}`);
+    toast('Removed'); loadPage('newsletter');
+};
+
+// ── API KEYS ──
+pages['api-keys'] = async (el) => {
+    const data = await apiGet('/admin/api-keys');
+    const k = data.keys || {};
+    el.innerHTML = `
+    <div class="panel"><div class="panel-header"><h3><i class="fas fa-key" style="color:var(--accent)"></i> AI API Key Management</h3></div><div class="panel-body">
+        <p style="color:var(--text-muted);margin-bottom:1.5rem;font-size:.9rem">Manage API keys for AI Surf Coach. Keys are stored server-side and never exposed to users.</p>
+        
+        <div class="key-card ${k.gemini?'active':''}">
+            <h4><i class="fas fa-robot" style="color:var(--accent)"></i> Google Gemini (Primary AI)</h4>
+            <p class="key-status">${k.gemini ? '✅ Active: ' + k.gemini : '❌ Not configured — AI Coach uses built-in logic'}</p>
+            <div class="key-row">
+                <input class="form-input" type="text" id="geminiKeyInput" placeholder="Paste your AIzaSy... key here" autocomplete="off" spellcheck="false">
+                <button class="btn btn-accent btn-sm" onclick="saveApiKey('gemini')">Save</button>
+                ${k.gemini ? '<button class="btn btn-danger btn-sm" onclick="deleteApiKey(\'gemini\')">Remove</button>' : ''}
+            </div>
+            <p style="font-size:.7rem;color:var(--text-muted);margin-top:.5rem">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--accent)">aistudio.google.com/apikey</a></p>
+        </div>
+        
+        <div class="key-card ${k.anthropic?'active':''}">
+            <h4><i class="fas fa-brain" style="color:var(--blue)"></i> Anthropic Claude (Fallback AI)</h4>
+            <p class="key-status">${k.anthropic ? '✅ Active: ' + k.anthropic : '⚪ Not configured — optional fallback'}</p>
+            <div class="key-row">
+                <input class="form-input" type="text" id="anthropicKeyInput" placeholder="Paste your sk-ant-... key here" autocomplete="off" spellcheck="false">
+                <button class="btn btn-primary btn-sm" onclick="saveApiKey('anthropic')">Save</button>
+                ${k.anthropic ? '<button class="btn btn-danger btn-sm" onclick="deleteApiKey(\'anthropic\')">Remove</button>' : ''}
+            </div>
+        </div>
+
+        <div class="key-card active" style="border-color:var(--teal)">
+            <h4><i class="fas fa-cogs" style="color:var(--teal)"></i> Built-in Logic (Always On)</h4>
+            <p class="key-status">✅ Rule-based plan generation — no API key needed. Always available as final fallback.</p>
+        </div>
+
+        <div style="background:var(--bg);border-radius:var(--radius-sm);padding:1rem;margin-top:1rem">
+            <h4 style="font-size:.85rem;margin-bottom:.5rem"><i class="fas fa-info-circle" style="color:var(--blue)"></i> How AI Fallback Works</h4>
+            <p style="font-size:.8rem;color:var(--text-muted);line-height:1.6">
+                1. <strong style="color:var(--accent)">Gemini</strong> is tried first (if key is set)<br>
+                2. <strong style="color:var(--blue)">Claude</strong> is tried next (if Gemini fails and key is set)<br>
+                3. <strong style="color:var(--teal)">Built-in</strong> logic always works as final fallback
+            </p>
+        </div>
+    </div></div>`;
+};
+window.saveApiKey = async (provider) => {
+    const inputId = provider === 'gemini' ? 'geminiKeyInput' : 'anthropicKeyInput';
+    const key = document.getElementById(inputId).value.trim();
+    if (!key) { toast('Paste a key first', 'error'); return; }
+    const r = await apiPut('/admin/api-keys', {[provider]: key});
+    if (r.ok) { toast(`${provider} key saved!`); loadPage('api-keys'); }
+    else toast('Failed to save key', 'error');
+};
+window.deleteApiKey = async (provider) => {
+    if (!confirm(`Remove ${provider} API key?`)) return;
+    const r = await apiDelete(`/admin/api-keys/${provider}`);
+    if (r.ok) { toast(`${provider} key removed`); loadPage('api-keys'); }
+};
+
+// ── SITE SETTINGS ──
+pages.settings = async (el) => {
+    const s = await apiGet('/admin/site-settings');
+    el.innerHTML = `<div class="panel"><div class="panel-header"><h3>Site Settings</h3></div><div class="panel-body">
+        ${formGroup('Hero Title (HTML allowed)','sHeroTitle','text',s.hero_title||'')}
+        ${formGroup('Hero Subtitle','sHeroSub','textarea',s.hero_subtitle||'')}
+        ${formGroup('Hero Badge Text','sHeroBadge','text',s.hero_badge||'')}
+        ${formGroup('Camp Price','sCampPrice','text',s.camp_price||'')}
+        ${formGroup('Footer Tagline','sFooter','text',s.footer_tagline||'')}
+        <h4 style="margin:1rem 0 .5rem;font-size:.85rem;color:var(--text-muted)">Stats Strip</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">
+            ${(s.stats||[]).map((st,i) => `
+                <div style="display:flex;gap:.5rem">
+                    <input class="form-input" id="statVal${i}" type="number" value="${st.value}" style="width:80px">
+                    <input class="form-input" id="statLabel${i}" value="${st.label}">
+                </div>
+            `).join('')}
+        </div>
+        <button class="btn btn-primary" style="margin-top:1.5rem" onclick="saveSiteSettings(${(s.stats||[]).length})"><i class="fas fa-save"></i> Save Settings</button>
+    </div></div>`;
+};
+window.saveSiteSettings = async (statsCount) => {
+    const stats = [];
+    for (let i=0; i<statsCount; i++) {
+        stats.push({value: parseInt(document.getElementById('statVal'+i).value)||0, label: document.getElementById('statLabel'+i).value});
+    }
+    const data = {
+        hero_title: document.getElementById('sHeroTitle').value,
+        hero_subtitle: document.getElementById('sHeroSub').value,
+        hero_badge: document.getElementById('sHeroBadge').value,
+        camp_price: document.getElementById('sCampPrice').value,
+        footer_tagline: document.getElementById('sFooter').value,
+        stats
+    };
+    const r = await apiPut('/admin/site-settings', data);
+    if (r.ok) toast('Settings saved!'); else toast('Error saving','error');
+};
+
+// ═══ INIT ═══
+document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key==='Enter') doAdminLogin() });
+checkAuth();
+</script>
+</body>
+</html>
